@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主页 - Flask JWT 认证系统</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 1rem;
+        }
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .welcome-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .welcome-section h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .jwt-image {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+            display: block;
+        }
+        .jwt-intro {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .jwt-intro h3 {
+            color: #007bff;
+            margin-top: 0;
+        }
+        .jwt-intro p {
+            line-height: 1.6;
+            color: #555;
+        }
+        .jwt-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .feature-card {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .feature-card h4 {
+            color: #333;
+            margin-top: 0;
+        }
+        .token-display {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            word-break: break-all;
+            margin-top: 1rem;
+        }
+        .token-label {
+            color: #a0aec0;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Flask JWT 认证系统</h1>
+        <div class="user-info">
+            <span>欢迎, {{ user.username }}!</span>
+            <button class="logout-btn" onclick="location.href='{{ url_for('login') }}'">退出登录</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="welcome-section">
+            <h2>🎉 登录成功！</h2>
+            <p>您已成功通过 JWT 认证访问受保护的主页</p>
+            
+            <!-- JWT 相关 SVG 图片 -->
+            <svg class="jwt-image" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- 背景 -->
+                <rect width="600" height="300" fill="#f8f9fa" rx="8"/>
+                
+                <!-- JWT 标志 -->
+                <text x="300" y="80" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#007bff" text-anchor="middle">JWT</text>
+                
+                <!-- 三个部分代表 JWT 的三个部分 -->
+                <g transform="translate(50, 120)">
+                    <!-- 第一部分 (Header) -->
+                    <rect x="0" y="0" width="150" height="80" fill="#e3f2fd" rx="4" stroke="#2196f3" stroke-width="2"/>
+                    <text x="75" y="25" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1976d2" text-anchor="middle">Header</text>
+                    <text x="75" y="50" font-family="'Courier New', monospace" font-size="10" fill="#1976d2" text-anchor="middle">{ "alg": "HS256", "typ": "JWT" }</text>
+                    
+                    <!-- 第二部分 (Payload) -->
+                    <rect x="180" y="0" width="150" height="80" fill="#e8f5e9" rx="4" stroke="#4caf50" stroke-width="2"/>
+                    <text x="255" y="25" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2e7d32" text-anchor="middle">Payload</text>
+                    <text x="255" y="50" font-family="'Courier New', monospace" font-size="10" fill="#2e7d32" text-anchor="middle">{ "sub": "123", "name": "John" }</text>
+                    
+                    <!-- 第三部分 (Signature) -->
+                    <rect x="360" y="0" width="150" height="80" fill="#fff3e0" rx="4" stroke="#ff9800" stroke-width="2"/>
+                    <text x="435" y="25" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#f57c00" text-anchor="middle">Signature</text>
+                    <text x="435" y="50" font-family="'Courier New', monospace" font-size="10" fill="#f57c00" text-anchor="middle">HMACSHA256(...)</text>
+                    
+                    <!-- 连接点 -->
+                    <circle cx="150" cy="40" r="6" fill="#90caf9"/>
+                    <circle cx="180" cy="40" r="6" fill="#90caf9"/>
+                    <circle cx="330" cy="40" r="6" fill="#90caf9"/>
+                    <circle cx="360" cy="40" r="6" fill="#90caf9"/>
+                </g>
+                
+                <text x="300" y="250" font-family="Arial, sans-serif" font-size="12" fill="#666" text-anchor="middle">JSON Web Token (JWT) - 安全的身份验证机制</text>
+            </svg>
+        </div>
+        
+        <div class="jwt-intro">
+            <h3>什么是 JWT？</h3>
+            <p>JSON Web Token (JWT) 是一种开放标准 (RFC 7519)，定义了一种紧凑且自包含的方式，用于在各方之间安全地传输信息作为 JSON 对象。这种信息可以被验证和信任，因为它是数字签名的。</p>
+            
+            <div class="jwt-features">
+                <div class="feature-card">
+                    <h4>🔒 安全</h4>
+                    <p>使用 HMAC 算法或 RSA 公钥/私钥对进行签名，确保数据不被篡改</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📦 自包含</h4>
+                    <p>令牌包含了所有必要的信息，不需要在服务器端存储会话数据</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>⚡ 高效</h4>
+                    <p>轻量级设计，适用于分布式系统和移动应用</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🌐 跨语言</h4>
+                    <p>支持多种编程语言，易于在不同平台间集成</p>
+                </div>
+            </div>
+            
+            <div class="token-display">
+                <span class="token-label">您的 JWT 令牌:</span>
+                <br>
+                {{ token }}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
